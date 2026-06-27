@@ -1,5 +1,29 @@
 # Alternatives
 
+This page compares [gramps-web-mcp-rs](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs) (this project) with other MCP servers for Gramps / Gramps Web.
+
+## [gramps-web-mcp-rs](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs) (this project)
+
+MCP server for the Gramps Web genealogy API, written in Rust. Connects AI assistants (Claude Desktop, Claude Code, etc.) directly to a Gramps Web instance.
+
+**Tools (38):**
+- *Search & read (8)* — `search`, `get_object` (generic endpoint to optimize tokens usage), `get_oql_reference` (very powerful query language https://github.com/dsblank/object-ql), `get_relations`, `get_person_timeline`, `get_family_timeline`, `get_event_span`, `get_tree_info`
+- *Create (10)* — person, family, event, place, source, citation, repository, note, tag, media
+- *Update (10)* — person, family, event, place, source, citation, repository, note, tag, media
+- *Delete (1)* — `delete_object` (generic, works across object types)
+- *Merge (9)* — person, family, citation, event, media, note, place, repository, source
+
+**Transports:** stdio, and Streamable HTTP for server-side deployments. The HTTP transport ships with its own auth layer — a bearer token (`MCP_AUTH_TOKEN`) and a `Host`-header allowlist (`MCP_ALLOWED_HOSTS`) against DNS rebinding — unlike the other two HTTP-capable alternatives above, which have no built-in authentication and rely entirely on network-level controls.
+
+**Stack:** Rust. Docker image built specifically for size (~65 MB). Test coverage on the core tool logic. CI/CD publishes to `ghcr.io` on every release.
+
+**License:** Apache-2.0.
+
+**Notes:** `GRAMPS_READONLY` env var hides write tools from the model for a quick read-only mode (real access control should still use a Gramps Web account with a restricted role).
+
+---
+
+## Other MCP servers
 Other MCP servers for Gramps / Gramps Web.
 
 ## [gramps-ez-mcp](https://github.com/dsblank/gramps-ez-mcp)
@@ -31,7 +55,7 @@ MCP server that integrates AI assistants (Claude, Cursor, etc.) with the Gramps 
 - *Data Management (9)* — create/update for person, family, event, place, source, citation, note, media, repository
 - *Analysis (4)* — `tree_stats`, `get_descendants`, `get_ancestors`, `recent_changes`
 
-**Transports:** stdio, Streamable HTTP — stateless, no SSE streaming, plain JSON responses. **Important:** The HTTP transport has no authentication: any client knowing the URL gains full access to all tools and, transitively, can interact with the Gramps Web API via credentials stored on the server. Itended for local deployment or private network; external exposure requires an authentication layer at the infrastructure level (e.g. reverse proxy with auth).
+**Transports:** stdio, Streamable HTTP — stateless, no SSE streaming, plain JSON responses. **Important:** The HTTP transport has no authentication: any client knowing the URL gains full access to all tools and, transitively, can interact with the Gramps Web API via credentials stored on the server. Intended for local deployment or private network; external exposure requires an authentication layer at the infrastructure level (e.g. reverse proxy with auth).
 
 **Stack:** Python 3.9+, MCP Python SDK, FastAPI, Pydantic, httpx, PyJWT
 
