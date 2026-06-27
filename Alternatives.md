@@ -12,7 +12,7 @@ A lightweight MCP server for querying a Gramps family tree via natural language.
 - *Date & Place* — `get_person_birth_date`, `get_person_death_date`, `get_person_birth_place`, `get_person_death_place`
 - *Family & Event* — `get_family`, `get_person_event_list`, `get_event`, `get_event_place`
 
-**Transports:** stdio, SSE
+**Transports**: stdio (the intended transport), SSE (declared but not implemented — the POST /messages handler is a stub that echoes input without processing MCP protocol messages; SSE is also deprecated in the MCP spec since 2025-03-26 in favour of Streamable HTTP)
 
 **Stack:** Python 3.8+
 
