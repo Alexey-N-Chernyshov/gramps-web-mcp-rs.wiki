@@ -51,7 +51,7 @@ MCP server for Gramps Web. Gives AI agents structured, tool-based access to fami
 
 **Other MCP features:** 6 MCP resources (type vocabularies, input guide, tree metadata, name settings, opt-in media thumbnails/files), MCP prompts (guided workflows for research, adding people/families, imports)
 
-**Transports:** stdio, Streamable HTTP, legacy SSE
+**Transports:** stdio, Streamable HTTP (stateless by default, optionally stateful with legacy SSE endpoints), legacy SSE (stateful only). The HTTP/SSE transports have no built-in authentication — any client knowing the URL gains full access; Gramps Web credentials are stored server-side. Intended for local or private-network deployment; external exposure requires an auth layer at the infrastructure level (e.g. reverse proxy).
 
 **Stack:** .NET 8 (C#)
 
