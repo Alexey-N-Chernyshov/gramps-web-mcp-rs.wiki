@@ -31,7 +31,7 @@ MCP server that integrates AI assistants (Claude, Cursor, etc.) with the Gramps 
 - *Data Management (9)* — create/update for person, family, event, place, source, citation, note, media, repository
 - *Analysis (4)* — `tree_stats`, `get_descendants`, `get_ancestors`, `recent_changes`
 
-**Transports:** stdio, Streamable HTTP — stateless, no SSE streaming, plain JSON responses. **Important:** The HTTP transport has no authentication: any client knowing the URL gains full access to all tools and, transitively, can interact with the Gramps Web API via credentials stored on the server. Intended for local deployment or over private network only.
+**Transports:** stdio, Streamable HTTP — stateless, no SSE streaming, plain JSON responses. **Important:** The HTTP transport has no authentication: any client knowing the URL gains full access to all tools and, transitively, can interact with the Gramps Web API via credentials stored on the server. Itended for local deployment or private network; external exposure requires an authentication layer at the infrastructure level (e.g. reverse proxy with auth).
 
 **Stack:** Python 3.9+, MCP Python SDK, FastAPI, Pydantic, httpx, PyJWT
 
