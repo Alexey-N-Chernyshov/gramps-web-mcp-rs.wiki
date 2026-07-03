@@ -80,7 +80,7 @@ services:
       grampsweb:
         condition: service_healthy
 
-  gramps_mcp:
+  gramps_web_mcp:
     image: ghcr.io/alexey-n-chernyshov/gramps-web-mcp-rs:latest
     restart: unless-stopped
     environment:
