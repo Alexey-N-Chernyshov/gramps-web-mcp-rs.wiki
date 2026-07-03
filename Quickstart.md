@@ -87,6 +87,7 @@ services:
       GRAMPS_API_URL: http://grampsweb:5000
       GRAMPS_USERNAME: gramps-mcp
       GRAMPS_PASSWORD: gramps-mcp
+      GRAMPS_READONLY: false
       MCP_TRANSPORT: http
       MCP_HTTP_PORT: 3000
     ports:
