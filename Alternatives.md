@@ -4,16 +4,17 @@ This page compares [gramps-web-mcp-rs](https://github.com/Alexey-N-Chernyshov/gr
 
 ## [gramps-web-mcp-rs](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs) (this project)
 
-MCP server for the Gramps Web genealogy API, written in Rust. Connects AI assistants (Claude Desktop, Claude Code, etc.) directly to a Gramps Web instance.
+MCP server for the Gramps Web genealogy API, written in Rust. Connects AI assistants (Claude Desktop, claude.ai, Claude Code, etc.) directly to a Gramps Web instance.
 
-**Tools (38):**
-- *Search & read (8)* — `search`, `get_object` (generic endpoint to optimize tokens usage), `get_oql_reference` (very powerful query language https://github.com/dsblank/object-ql), `get_relations`, `get_person_timeline`, `get_family_timeline`, `get_event_span`, `get_tree_info`
-- *Create (10)* — person, family, event, place, source, citation, repository, note, tag, media
-- *Update (10)* — person, family, event, place, source, citation, repository, note, tag, media
-- *Delete (1)* — `delete_object` (generic, works across object types)
-- *Merge (9)* — person, family, citation, event, media, note, place, repository, source
+**Tools:**
+- *Search & query* — full-text `search`; `query_object` with GOQL expressions; `get_object` with native Gramps filter rules (reference tools for both are built in)
+- *Relations & timelines* — `get_relations`, `get_person_timeline`, `get_family_timeline`, `get_event_span`, `get_tree_info`
+- *Create / update* — all 10 object types: person, family, event, place, source, citation, repository, note, tag, media
+- *Media files* — read and replace the binary file of a media object
+- *Delete* — generic `delete_object`
+- *Merge* — person, family, citation, event, media, note, place, repository, source
 
-**Transports:** stdio, and Streamable HTTP for server-side deployments. The HTTP transport ships with its own auth layer — a bearer token (`MCP_AUTH_TOKEN`) and a `Host`-header allowlist (`MCP_ALLOWED_HOSTS`) against DNS rebinding — unlike the other two HTTP-capable alternatives above, which have no built-in authentication and rely entirely on network-level controls.
+**Transports:** stdio, and Streamable HTTP for server-side deployments. The HTTP transport ships with its own auth layer — a bearer token (`MCP_AUTH_TOKEN`) and a `Host`-header allowlist (`MCP_ALLOWED_HOSTS`) against DNS rebinding — unlike the HTTP-capable alternatives below ([gramps-mcp](#gramps-mcp), [gramps-web-mcp](#gramps-web-mcp)), which have no built-in authentication and rely entirely on network-level controls.
 
 **Stack:** Rust. Docker image built specifically for size (~65 MB). Test coverage on the core tool logic. CI/CD publishes to `ghcr.io` on every release.
 
