@@ -77,6 +77,7 @@ When you're done:
 ```
 
    (`docker compose down` without `-v` stops it but keeps the tree for next time.)
+
 3. Optionally remove the downloaded images:
 
 ```bash
