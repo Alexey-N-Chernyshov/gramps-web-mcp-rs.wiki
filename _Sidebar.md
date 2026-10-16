@@ -1,0 +1,5 @@
+- [Home](Home)
+- [Quickstart](Quickstart)
+- [Clients](Clients)
+- [Alternatives](Alternatives)
+- [Server docs ↗](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/blob/main/docs/README.md)
