@@ -1,201 +1,72 @@
-# Quickstart: AI-powered genealogy research with Claude Code
+# Quickstart
 
-This tutorial walks you through a complete local setup — Gramps Web, the MCP server, and Claude Desktop — and shows a real example session where Claude researches Marie Curie's family from Wikipedia and adds it directly to your database.
+Try the MCP server with Claude Desktop on a fresh, local Gramps Web — about 5 minutes.
 
-**What you need:**
+*Tested with: gramps-web-mcp-rs 1.6, Gramps Web 26.10.0, Claude Desktop 2.42304.0, October 2026.*
 
-- A machine with [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed
+**You need:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running) and [Claude Desktop](https://claude.ai/download) (macOS or Windows).
+
+Already have Gramps Web? Skip this page and [choose a setup](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/blob/main/docs/choose-setup.md) instead.
 
 ---
 
-## Part 1 — Start Gramps Web
+## 1. Start Gramps Web
 
-Create a new folder and add a `docker-compose.yml` (based on the [official Gramps Web example](https://github.com/gramps-project/gramps-web-docs/blob/main/examples/docker-compose-base/docker-compose.yml)):
-
-```yaml
-services:
-  grampsweb: &grampsweb
-    image: ghcr.io/gramps-project/grampsweb:latest
-    restart: unless-stopped
-    ports:
-      - "5000:5000"
-    environment:
-      GRAMPSWEB_TREE: main
-      GRAMPSWEB_CELERY_CONFIG__broker_url: redis://grampsweb_redis:6379/0
-      GRAMPSWEB_CELERY_CONFIG__result_backend: redis://grampsweb_redis:6379/0
-      GRAMPSWEB_RATELIMIT_STORAGE_URI: redis://grampsweb_redis:6379/1
-      GRAMPSWEB_GUNICORN_WORKERS: "1"
-    volumes:
-      - gramps_users:/app/users
-      - gramps_index:/app/indexdir
-      - gramps_thumb_cache:/app/thumbnail_cache
-      - gramps_cache:/app/cache
-      - gramps_secret:/app/secret
-      - gramps_db:/root/.gramps
-      - gramps_media:/app/media
-      - gramps_tmp:/tmp
-    depends_on:
-      - grampsweb_redis
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "python3",
-          "-c",
-          "import urllib.request; urllib.request.urlopen('http://localhost:5000/')",
-        ]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 15s
-
-  grampsweb_celery:
-    <<: *grampsweb
-    ports: []
-    restart: unless-stopped
-    depends_on:
-      - grampsweb_redis
-    healthcheck:
-      disable: true
-    command: celery -A gramps_webapi.celery worker --loglevel=INFO --concurrency=1
-
-  grampsweb_redis:
-    image: docker.io/valkey/valkey:8-alpine
-    restart: unless-stopped
-
-  grampsweb_init:
-    # Creates the initial user account on first run.
-    # || true makes the command idempotent — safe to run on every restart.
-    image: ghcr.io/gramps-project/grampsweb:latest
-    restart: "no"
-    environment:
-      GRAMPSWEB_TREE: main
-    volumes:
-      - gramps_users:/app/users
-      - gramps_secret:/app/secret
-    command: >
-      sh -c "python3 -m gramps_webapi user add gramps-mcp gramps-mcp --email gramps-mcp@localhost --role 5 || true"
-    depends_on:
-      grampsweb:
-        condition: service_healthy
-
-  gramps_web_mcp:
-    image: ghcr.io/alexey-n-chernyshov/gramps-web-mcp-rs:latest
-    restart: unless-stopped
-    environment:
-      GRAMPS_API_URL: http://grampsweb:5000
-      GRAMPS_USERNAME: gramps-mcp
-      GRAMPS_PASSWORD: gramps-mcp
-      GRAMPS_READONLY: false
-      MCP_TRANSPORT: http
-      MCP_HTTP_PORT: 3000
-    ports:
-      - "3000:3000"
-    depends_on:
-      grampsweb:
-        condition: service_healthy
-
-volumes:
-  gramps_users:
-  gramps_index:
-  gramps_thumb_cache:
-  gramps_cache:
-  gramps_secret:
-  gramps_db:
-  gramps_media:
-  gramps_tmp:
-```
-
-Start everything:
+In an empty folder:
 
 ```bash
+curl -O https://raw.githubusercontent.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/main/examples/quickstart/docker-compose.yml
 docker compose up -d
+docker pull ghcr.io/alexey-n-chernyshov/gramps-web-mcp-rs:latest
 ```
 
-The `grampsweb_init` service waits for Gramps Web to be ready, then creates the admin account. On subsequent restarts `|| true` makes it exit cleanly if the account already exists.
+Open <http://localhost:5000> and log in with `gramps-mcp` / `gramps-mcp`. The tree is empty — that's expected.
 
-Open [http://localhost:5000](http://localhost:5000) and log in with `gramps-mcp` / `gramps-mcp`. You'll see an empty family tree — that's expected.
+## 2. Connect Claude Desktop
 
----
+In Claude Desktop open **Settings → Developer → Edit Config** and put this into `claude_desktop_config.json` (merge with `mcpServers` if the file already has it):
 
-## Part 2 — Connect Claude Code
-
-In your working directory, run:
-
-```bash
-claude mcp add --transport http --scope project gramps-web http://localhost:3000/mcp
+```json
+{
+  "mcpServers": {
+    "gramps-quickstart": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i", "--network", "gramps-quickstart_default",
+        "-e", "GRAMPS_API_URL=http://grampsweb:5000",
+        "-e", "GRAMPS_USERNAME=gramps-mcp",
+        "-e", "GRAMPS_PASSWORD=gramps-mcp",
+        "ghcr.io/alexey-n-chernyshov/gramps-web-mcp-rs:latest"
+      ]
+    }
+  }
+}
 ```
 
-This creates a `.mcp.json` file in the current directory. Then start Claude Code:
+Quit Claude Desktop completely and start it again. `gramps-quickstart` should appear in the tools menu.
 
-```bash
-claude
-```
+<img width="799" height="290" alt="Screenshot 2026-10-16 at 19 04 45" src="https://github.com/user-attachments/assets/7f0de47e-d730-41e4-bef5-74df1bc05a60" />
 
-On first launch Claude Code will prompt you to approve the `gramps-web` MCP server — press **y** to allow it. You can verify the connection with:
+## 3. Ask Claude
 
-```
-/mcp
-```
+Turn on web search in the chat, then try:
 
----
+> Create Marie Curie in my Gramps tree using Wikipedia: birth and death dates and places, and a short biographical note. Add her husband and daughters with their dates and places, link them as a family, and cite Wikipedia as the source for each fact. Show me a summary at the end.
 
-## Part 3 — Research and enrich with Claude
+Claude asks for permission before each tool call the first time — allow the `gramps-quickstart` tools.
 
-Start a new conversation in Claude Code. The more context you give Claude, the better the result — you can describe the full task in one go:
+<img width="789" height="144" alt="Screenshot 2026-10-16 at 19 06 16" src="https://github.com/user-attachments/assets/7ad7fc7f-e67d-42ae-9776-d76020450ce2" />
 
-> Create a person record for Marie Curie in my Gramps database. Look her up on Wikipedia and fill in her birth date, birth place, death date, and death place. Add a short biographical note. Then find her husband and children on Wikipedia, create records for each of them with their dates and places, and link them to Marie as a family. Finally, find a public-domain portrait for each person on Wikimedia Commons and attach it to their record as the primary photo. Before attaching each photo, verify that the URL points directly to the image file, not to a page about the file.
+LLMs make mistakes: check dates, places and links before treating the result as final.
 
-You'll see each tool call appear in the Claude Code interface as it happens. Filling in the full family tree — dates, places, and portraits — takes around 10 minutes.
+## 4. Check the result
 
-> **Note:** LLMs can make mistakes — dates, places, or links may occasionally be wrong or hallucinated. Always review the result in Gramps Web before treating it as final. Claude will summarize what it did at the end, which makes it easy to spot anything that looks off.
+Open <http://localhost:5000> → **People** → Marie Curie: events with dates and places, the note, the family with Irène and Ève, and a citation on each fact.
 
-### Tip: project instructions
+<img width="1023" height="827" alt="Screenshot 2026-10-16 at 19 20 53" src="https://github.com/user-attachments/assets/a29e45e5-4aba-4bdb-82d6-402870eae5cc" />
 
-For repeated research sessions, create a dedicated folder and set it up once:
+## Next
 
-```bash
-claude mcp add --transport http --scope project gramps-web http://localhost:3000/mcp
-```
-
-You can also add a `CLAUDE.md` to guide Claude's behavior across all sessions in that folder. For example, to tell Claude to always confirm before writing:
-
-```markdown
-Before creating or updating any record in Gramps, summarize what you're about to do and wait for my approval.
-Prefer Wikipedia as the primary source. Note any conflicting information you find.
-Before attaching each photo, verify that the URL points directly to the image file, not to a page about the file.
-```
-
----
-
-## Part 4 — Verify the result in Gramps Web
-
-Open [http://localhost:5000](http://localhost:5000), go to **People**, and find Marie Curie.
-
-You should see:
-
-- Full birth and death dates with places
-- Biographical note
-- Portrait photo
-- Family section showing Irène and Ève as children
-
-Click on Irène or Ève to see their individual records.
-
----
-
-## Part 5 — Cleanup
-
-**Stop the services** (data is preserved in Docker volumes):
-
-```bash
-docker compose down
-```
-
-Start again any time with `docker compose up -d` — your family tree will still be there.
-
-**Remove everything including data:**
-
-```bash
-docker compose down -v
-```
+- Keep using it: [choose a setup](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/blob/main/docs/choose-setup.md) for your real tree.
+- Other clients: [Clients](Clients).
+- Stop: `docker compose down` (data is kept). Delete everything: `docker compose down -v`.
