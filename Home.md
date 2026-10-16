@@ -1,7 +1,9 @@
-Welcome to the gramps-web-mcp-rs wiki!
+# gramps-web-mcp-rs
 
-Connect [Gramps Web](https://www.gramps-project.org/wiki/index.php/Gramps_Web) to Claude and research, enrich, and organize your family tree by just describing what you want.
+Connect Claude (or another MCP client) to your [Gramps Web](https://www.grampsweb.org/) family tree.
 
-[[Quickstart]] — set up locally in 5 minutes with Docker.
+- [Quickstart](Quickstart) — try it locally in 5 minutes.
+- [Clients](Clients) — connect Claude Desktop, claude.ai, Claude Code and others.
+- [Alternatives](Alternatives) — other MCP servers for Gramps.
 
-[[Alternatives]] — other MCP servers for Gramps / Gramps Web.
+Server documentation — setup, configuration, security — lives in the repository: [docs/](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/blob/main/docs/README.md).
