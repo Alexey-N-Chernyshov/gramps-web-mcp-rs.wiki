@@ -69,14 +69,15 @@ Open <http://localhost:5000> → **People** → Marie Curie: events with dates a
 
 When you're done:
 
-In claude_desktop_config.json, remove the gramps-quickstart entry and restart Claude Desktop.
-In the quickstart folder, stop Gramps Web and delete its data:
+1. In `claude_desktop_config.json`, remove the `gramps-quickstart` entry and restart Claude Desktop.
+2. In the quickstart folder, stop Gramps Web and delete its data:
 
 ```bash
    docker compose down -v
 ```
 
-(docker compose down without -v stops it but keeps the tree for next time.) 3. Optionally remove the downloaded images:
+   (`docker compose down` without `-v` stops it but keeps the tree for next time.)
+3. Optionally remove the downloaded images:
 
 ```bash
    docker rmi ghcr.io/alexey-n-chernyshov/gramps-web-mcp-rs:latest ghcr.io/gramps-project/grampsweb:26.10.0 valkey/valkey:8-alpine
@@ -86,4 +87,3 @@ In the quickstart folder, stop Gramps Web and delete its data:
 
 - Keep using it: [choose a setup](https://github.com/Alexey-N-Chernyshov/gramps-web-mcp-rs/blob/main/docs/choose-setup.md) for your real tree.
 - Other clients: [Clients](Clients).
-- Stop: `docker compose down` (data is kept). Delete everything: `docker compose down -v`.
